@@ -7,19 +7,19 @@
 <style>
   :root{
     --paper:#FBFDFC; --ink:#182A2E; --muted:#5B7176; --line:#E2ECEA;
-    --accent:#0F766E; --accent-soft:#E4F1EE; --hot:#B45309; --card:#FFFFFF;
+    --accent:#0F766E; --accent-soft:#E4F1EE; --hot:#B45309; --hot-soft:#FDF1E4; --card:#FFFFFF;
   }
   *{box-sizing:border-box}
   body{background:var(--paper); color:var(--ink);
     font-family:"Leelawadee UI","Segoe UI","Sarabun",Tahoma,sans-serif;
-    line-height:1.65; margin:0; padding:0 20px 64px;}
-  main{max-width:1060px; margin:0 auto;}
+    line-height:1.65; margin:0; padding:0;}
+  main{max-width:1060px; margin:0 auto; padding:0 20px 64px;}
   h1,h2,h3{text-wrap:balance; line-height:1.35}
   h1{font-size:1.9rem; margin:.2rem 0 .3rem}
   h2{font-size:1.35rem; margin:0 0 .35rem; color:var(--accent)}
   h3{font-size:1.05rem; margin:0 0 .3rem}
   .eyebrow{font-size:.72rem; letter-spacing:.14em; color:var(--muted); text-transform:uppercase}
-  header.page{padding:44px 0 10px; border-bottom:3px solid var(--accent); margin-bottom:22px}
+  header.page{padding:36px 0 10px; border-bottom:3px solid var(--accent); margin-bottom:22px}
   header.page p.sub{color:var(--muted); margin:.2rem 0 0; max-width:70ch}
   .num{font-variant-numeric:tabular-nums}
   /* stat tiles */
@@ -62,10 +62,79 @@
   .flow .step b{display:block; color:var(--accent); font-size:.8rem; letter-spacing:.05em; margin-bottom:2px}
   footer{border-top:1px solid var(--line); margin-top:20px; padding-top:14px; font-size:.8rem; color:var(--muted)}
   @media (prefers-reduced-motion:no-preference){ .bar{transition:width .5s ease} }
+
+  /* ---- top page nav (tabs) ---- */
+  .pagenav{position:sticky; top:0; z-index:20; background:var(--paper); border-bottom:1px solid var(--line);
+    padding:10px 20px; display:flex; gap:8px; justify-content:center}
+  .pagenav button{font:inherit; font-size:.86rem; font-weight:700; padding:8px 20px; border-radius:20px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer}
+  .pagenav button.active{background:var(--accent); border-color:var(--accent); color:#fff}
+  .pagenav button:hover:not(.active){border-color:var(--accent); color:var(--accent)}
+  .tabpage{display:none}
+  .tabpage.active{display:block}
+
+  /* ---- YoY page specific ---- */
+  .banner{background:var(--accent-soft); border:1px solid #BEDDD7; border-radius:6px; padding:10px 14px;
+    font-size:.85rem; color:var(--ink); margin:16px 0 26px}
+  .banner b{color:var(--accent)}
+  .chartcard{background:var(--card); border:1px solid var(--line); border-radius:6px; padding:16px 18px 8px}
+  .chart-wrap{position:relative}
+  #yoyChart{width:100%; height:190px; display:block; overflow:visible}
+  .tooltip{position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+    background:var(--ink); color:#fff; border-radius:6px; padding:6px 10px; font-size:.78rem;
+    white-space:nowrap; transform:translate(-50%,-115%)}
+  .tooltip b{font-variant-numeric:tabular-nums}
+  .legend{display:flex; flex-wrap:wrap; gap:16px; margin:12px 0 0; font-size:.78rem; color:var(--muted)}
+  .legend span{display:inline-flex; align-items:center; gap:5px}
+  .legend .sw{width:10px; height:10px; border-radius:3px; flex:none}
+
+  .groupnav{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+  .groupnav button{font:inherit; font-size:.85rem; font-weight:600; padding:7px 14px; border-radius:6px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer}
+  .groupnav button.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+  .groupnav .hint{align-self:center; font-size:.78rem; color:var(--muted); margin-left:4px}
+
+  table.yoy{min-width:920px}
+  table.yoy th, table.yoy td{text-align:right; white-space:nowrap}
+  table.yoy th:first-child, table.yoy td.label-cell{text-align:left; white-space:normal; min-width:230px;
+    position:sticky; left:0; background:var(--card); z-index:2}
+  table.yoy th:first-child{background:var(--accent); z-index:3}
+  table.yoy thead th{position:sticky; top:0; z-index:2}
+  table.yoy th.cur, table.yoy td.cur-col{background:var(--hot-soft)}
+  table.yoy th.cur{background:var(--hot); color:#fff}
+  table.yoy .fundname{font-weight:600}
+  table.yoy .funddesc{display:block; font-size:.75rem; color:var(--muted); font-weight:400; margin-top:2px; white-space:normal; max-width:230px}
+  table.yoy .fundnote{display:block; font-size:.75rem; color:var(--hot); font-weight:600; margin-top:2px; white-space:normal; max-width:230px}
+  table.yoy tr.child-row td{background:var(--paper)}
+  table.yoy tr.child-row .fundname{font-weight:500; font-size:.88rem}
+  table.yoy tr.child-row .fundname::before{content:'↳ '; color:var(--muted)}
+  table.yoy tr.child-row td.label-cell{padding-left:26px}
+  table.yoy .val{display:block; font-weight:600; font-variant-numeric:tabular-nums}
+  table.yoy .delta{display:block; font-size:.74rem; font-weight:600; margin-top:1px; font-variant-numeric:tabular-nums}
+  table.yoy .delta.up{color:var(--accent)}
+  table.yoy .delta.down{color:var(--hot)}
+  table.yoy .dash{color:var(--muted)}
+  table.yoy tr.subtotal td{background:var(--accent-soft); font-weight:700; border-top:2px solid var(--accent)}
+
+  /* ---- analysis section ---- */
+  .analysis{display:flex; flex-direction:column; gap:12px}
+  .aitem{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:14px 18px}
+  .aitem.risk{border-left-color:var(--hot)}
+  .aitem h3{margin:0 0 .3rem}
+  .aitem h3 .no{display:inline-block; background:var(--accent-soft); color:var(--accent); font-size:.8rem; font-weight:700;
+    border-radius:50%; width:1.6em; height:1.6em; line-height:1.6em; text-align:center; margin-right:8px; vertical-align:1px}
+  .aitem.risk h3 .no{background:var(--hot-soft); color:var(--hot)}
+  .aitem p{margin:.2rem 0 0; font-size:.93rem}
+  .aitem .key{color:var(--hot); font-weight:700; font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
+<div class="pagenav">
+  <button class="tab-btn active" data-target="page-structure">1. โครงสร้างงบ 2569</button>
+  <button class="tab-btn" data-target="page-yoy">2. เจาะลึกรายปี (YoY)</button>
+</div>
 
+<div id="page-structure" class="tabpage active">
 <main>
 <header class="page">
   <div class="eyebrow">กองทุนหลักประกันสุขภาพแห่งชาติ (บัตรทอง 30 บาท)</div>
@@ -286,6 +355,444 @@
   แหล่งข้อมูล: ประกาศคณะกรรมการหลักประกันสุขภาพแห่งชาติฯ ปีงบประมาณ พ.ศ. 2569 — ราชกิจจานุเบกษา เล่ม 142 ตอนพิเศษ 329 ง (9 ต.ค. 2568) · เอกสารประชุมชี้แจงกองทุน สปสช. 15 ต.ค. 2568 (นพ.นิธิวัชร์ ภาพรวมงบกองทุน) · ไฟล์ต้นฉบับ: D:\OneDrive\Share Rh1-New\#สปสช\2569\ · จัดทำ 3 ก.ค. 2569
 </footer>
 </main>
+</div>
+
+<div id="page-yoy" class="tabpage">
+<main>
+<header class="page">
+  <div class="eyebrow">กองทุนหลักประกันสุขภาพแห่งชาติ (บัตรทอง 30 บาท) · ข้อมูลจริงจากประกาศทางการ 8 ปีงบประมาณ</div>
+  <h1>งบรายปี 2562–2569 — ตัวเลขจริงจากประกาศทุกปี เปลี่ยนแปลงเท่าไหร่</h1>
+  <p class="sub">ถอดจากประกาศบริหารกองทุนฯ ฉบับจริงทั้ง 8 ปีงบประมาณ (2562–2569) พร้อมอัตราเปลี่ยนแปลงเทียบปีก่อนหน้า รวมกรณีงบที่เคยมีแล้วย้าย/หายไป และงบที่เพิ่งเกิดใหม่</p>
+</header>
+
+<div class="banner">
+  <b>ที่มาของตัวเลข</b> — ถอดรหัสตัวเลขจากไฟล์ PDF ประกาศทางการของแต่ละปี (เอกสารเข้ารหัสฟอนต์กันคัดลอก แต่ถอดตัวเลขได้แม่นยำด้วยการแทนที่ตัวอักษรทีละตัว แล้วตรวจทานด้วยผลรวมเลขคณิตทุกปี — ผลรวมรายการย่อยตรงกับยอดรวมที่ประกาศทุกปี 100%) หมวด <b>"อปท./ผู้มีภาวะพึ่งพิง"</b> มีการปรับโครงสร้างการจัดหมวดหลายครั้งระหว่างปี ตัวเลขที่แสดงคือยอดรวมของบริการกลุ่มใกล้เคียงที่สุดในปีนั้นๆ ไม่ใช่ขอบเขตเดียวกันเป๊ะทุกปี
+</div>
+
+<div class="tiles">
+  <div class="tile"><div class="eyebrow">งบสุทธิล่าสุด (2569)</div>
+    <div class="v num" id="statLatest">–</div><div class="u">ล้านบาท</div><div class="d" id="statLatestDelta">–</div></div>
+  <div class="tile"><div class="eyebrow">เปลี่ยนแปลงเฉลี่ยต่อปี 2562→2569</div>
+    <div class="v num" id="statCagr">–</div><div class="u">เฉลี่ยทบต้นต่อปี</div></div>
+  <div class="tile"><div class="eyebrow">จำนวนงบย่อยที่ติดตาม</div>
+    <div class="v num" id="statCount">–</div><div class="u">รายการ (4 กลุ่ม)</div></div>
+</div>
+
+<section>
+  <div class="section-head">
+    <h2>ข้อสังเกตที่น่าสนใจ</h2>
+    <p>จุดที่เด่นจากตัวเลขจริง 8 ปี</p>
+  </div>
+  <div class="cards">
+    <div class="pcard"><h3>อัตราจ่ายตอบแทนผู้ป่วยในหลายรายการ "แช่แข็ง" 8 ปี</h3>
+      <p class="note" style="margin-top:0">อัตรานอกเขต/UCEP (9,600 บาท/AdjRW) เด็กแรกเกิด&lt;1,500ก. (9,000) และเพดานสำรองเตียง (15,000) ไม่เคยปรับขึ้นเลยตั้งแต่ 2562–2569 — มีแค่อัตราในเขตที่ขยับจาก 8,050→8,350 ช่วงปี 2562-64 แล้วก็นิ่งอีก 6 ปี</p></div>
+    <div class="pcard"><h3>2 รายการไม่เคยขยับเลย 8 ปี</h3>
+      <p class="note" style="margin-top:0">ค่าเสื่อม (128.69 บาท/หัว) และงบพื้นที่กันดาร/เสี่ยงภัย/จชต. (1,490.288 ล้านบาท) คงที่เป๊ะทุกปีตั้งแต่ 2562–2569 ไม่เคยปรับขึ้นเลยแม้แต่ปีเดียว</p></div>
+    <div class="pcard"><h3>อัตรารายหัว "ตก" ปี 2565 ไม่ใช่ถูกตัด</h3>
+      <p class="note" style="margin-top:0">อัตราเหมาจ่ายรายหัวลดจาก 3,719→3,329 บาท เพราะงบ PP ถูกแยกไปจ่ายทุกคนทุกสิทธิ (66 ล้านคน) แทนที่จะรวมในอัตรารายหัวเฉพาะบัตรทอง (47.5 ล้านคน) — งบ PP จริงเพิ่มขึ้น ไม่ได้ลด</p></div>
+    <div class="pcard"><h3>งบ อปท. เกิดใหม่ปี 2565 ทำยอดพุ่ง +349%</h3>
+      <p class="note" style="margin-top:0">จาก 838 ล้านบาท (2564) เป็น 3,760 ล้านบาท (2565) เพราะงบ "อปท." แยกออกมาเป็นรายการใหม่ปีนั้นพอดี (ก่อนหน้านี้มีแต่งบ LTC เดี่ยวๆ) ไม่ใช่การควบรวมปี 2566 อย่างที่เคยเข้าใจ — ตรวจสอบซ้ำแล้วแก้ไขให้ถูกต้อง</p></div>
+    <div class="pcard"><h3>P4P เคยมีแล้วหายไป</h3>
+      <p class="note" style="margin-top:0">บริการจ่ายตามคุณภาพผลงาน (2 บาท/หัว) มีอยู่ในอัตรารายหัวปี 2562–2565 แล้วหายไปตั้งแต่ประกาศปี 2566 เป็นต้นมา ไม่ปรากฏอีกเลย</p></div>
+    <div class="pcard"><h3>โควิด-19: งบก้อนแยกแค่ปีเดียว</h3>
+      <p class="note" style="margin-top:0">มีงบเฉพาะกิจ 825 ล้านบาท เฉพาะปี 2565 — ส่วนปี 2564 (ระบาดหนักสุด) จ่ายเป็นค่าใช้จ่ายเพิ่มต่อเคสบนอัตรา AdjRW ปกติแทน (PPE/ห้องแยกโรค/ยา) ไม่ใช่งบก้อนแยก</p></div>
+    <div class="pcard"><h3>PPHN/iNO และหืด-ปอดอุดกั้น: ของใหม่ล่าสุด</h3>
+      <p class="note" style="margin-top:0">อัตราพิเศษทารก PPHN ที่ใช้ iNO (12,000 บาท/AdjRW) เพิ่งมีครั้งแรกปี 2566 ส่วนงบหืด/ปอดอุดกั้นเรื้อรังแยกเป็นรายการครั้งแรกปี 2568 — ทั้งสองไม่เคยมีมาก่อนหน้านั้น</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>ภาพรวมกองทุนสุทธิทุกปี</h2>
+    <p>กองทุนสุทธิที่ สปสช. บริหาร (หลังหักค่าแรงหน่วยบริการรัฐ) — ตัวเลขจริงทุกปี</p>
+  </div>
+  <div class="chartcard">
+    <div class="chart-wrap">
+      <svg id="yoyChart" viewBox="0 0 900 190" preserveAspectRatio="none"></svg>
+      <div class="tooltip" id="yoyTooltip"></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--accent)"></span>กองทุนสุทธิรายปี</span>
+      <span><span class="sw" style="background:var(--hot)"></span>ปี 2569 (ปีปัจจุบัน)</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>บทวิเคราะห์เชิงบริหาร (มุมมอง CFO)</h2>
+    <p>วิเคราะห์จากตัวเลขจริง 8 ปี — ทุกตัวเลขผ่านการตรวจสอบผลรวมเลขคณิตกับยอดทางการแล้ว</p>
+  </div>
+  <div class="analysis">
+    <div class="aitem">
+      <h3><span class="no">1</span>งบโตสวนทางจำนวนคน — งบต่อหัวจริงโตแรงกว่าที่เห็น</h3>
+      <p>กองทุนสุทธิโต <span class="key">+44.4%</span> ใน 7 ปี (เฉลี่ยทบต้น +5.4%/ปี) ขณะที่ผู้มีสิทธิ<b>ลดลง</b> −2.2% (48.57 → 47.50 ล้านคน) ทำให้งบสุทธิต่อผู้มีสิทธิโตจาก 2,764 → 4,081 บาท/คน หรือ <span class="key">+47.6%</span></p>
+    </div>
+    <div class="aitem risk">
+      <h3><span class="no">2</span>จุดสำคัญที่สุดสำหรับโรงพยาบาล: "วงเงินโต แต่ราคาต่อหน่วยแช่แข็ง"</h3>
+      <p>งบ IP รายหัวโต <span class="key">+43%</span> แต่อัตราจ่ายจริงต่อ AdjRW ในเขตนิ่งที่ <span class="key">8,350 บาท</span> มา 6 ปี (นอกเขต 9,600 นิ่ง 8 ปี) — เงินที่เพิ่มไปรองรับ<b>ปริมาณงาน</b>ที่โต ไม่ใช่<b>ราคาต่อเคส</b> ต้นทุนต่อ AdjRW ของโรงพยาบาลที่เพิ่มตามเงินเฟ้อจึงไม่ได้ถูกชดเชย และปีไหนปริมาณ AdjRW ทั้งเขตโตเกินวงเงิน Global budget อัตราที่ได้จริงจะต่ำกว่า 8,350 ด้วยซ้ำ (ตัวเลขนี้เป็นแค่ "จ่ายเบื้องต้น")</p>
+    </div>
+    <div class="aitem">
+      <h3><span class="no">3</span>เงินไหลไปทางนโยบายเฉพาะ (earmark) มากขึ้นเรื่อยๆ</h3>
+      <p>8 ปีที่ผ่านมาเงินโตเร็วสุดที่ ปฐมภูมิ/30 บาทรักษาทุกที่ (<span class="key">×14 เท่า</span>), แผนไทย (×5.5), ไตวายเรื้อรัง (+94%), กรณีเฉพาะ (+88%) เทียบกับ OP พื้นฐานที่โตแค่ +23% — สปสช. จัดสรรเงินไปที่นโยบายเฉพาะทางมากขึ้น ส่วนที่หน่วยบริการบริหารเองได้อย่างยืดหยุ่นโตช้ากว่ามาก</p>
+    </div>
+    <div class="aitem risk">
+      <h3><span class="no">4</span>ของที่ถูก "แช่แข็ง" 8 ปี คือความเสี่ยงสะสม</h3>
+      <p>ค่าเสื่อม <span class="key">128.69 บาท/หัว</span> ไม่ขยับเลยตั้งแต่ 2562 — มูลค่าจริงหด ~15-20% จากเงินเฟ้อ กระทบแผนลงทุนทดแทนครุภัณฑ์โดยตรง · งบพื้นที่กันดาร/เสี่ยงภัย <span class="key">1,490.288 ลบ.</span> ก็นิ่งสนิท — เกี่ยวกับเขต 1 โดยตรง (เช่น แม่ฮ่องสอน) เพราะหน่วยบริการพื้นที่กันดารต้องรับภาระต้นทุนที่โตขึ้นด้วยเงินเท่าเดิมมา 8 ปี</p>
+    </div>
+    <div class="aitem">
+      <h3><span class="no">5</span>ปี 2569 คือปีอัดฉีดแรงสุดในรอบ 8 ปี</h3>
+      <p>กองทุนสุทธิ <span class="key">+15.2%</span>, อัตรารายหัว +8.2%, กรณีเฉพาะ +33%, แผนไทย +99%, งบหืด/ปอดอุดกั้น ×4 — โตแรงกว่าค่าเฉลี่ยทุกปีก่อนหน้าอย่างมีนัย น่าติดตามว่าการเบิกจ่ายจริงจะตามทันหรือไม่ และระดับนี้จะคงได้กี่ปี</p>
+    </div>
+    <div class="aitem" style="border-left-color:var(--muted)">
+      <h3 style="color:var(--muted)">ข้อจำกัดที่ควรรู้ตอนใช้อ้างอิง</h3>
+      <p style="color:var(--muted)">ค่าแรงที่หัก (26-27% ของงบรวม ค่อนข้างคงที่ทุกปี) เป็นการคำนวณของสำนักงบประมาณ ไม่ใช่ต้นทุนค่าแรงจริงของโรงพยาบาล · หมวด อปท./LTC เทียบข้ามปีได้แบบระมัดระวัง เพราะขอบเขตการจัดหมวดเปลี่ยนหลายครั้งระหว่างปี</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>รายละเอียดงบย่อยตามกลุ่ม</h2>
+    <p>เลือกกลุ่มเพื่อดูทีละกลุ่ม (ลดจำนวนแถวที่แสดงพร้อมกัน) — เลื่อนซ้าย/ขวาดูปีอื่น คอลัมน์ชื่อกองทุนล็อกไว้</p>
+  </div>
+  <div class="groupnav" id="groupNav"></div>
+  <div class="tablewrap">
+    <table class="yoy" id="yoyTable"></table>
+  </div>
+</section>
+
+<footer>
+  แหล่งข้อมูล: ประกาศบริหารกองทุนฯ รายปีงบประมาณ ฉบับจริง ในโฟลเดอร์ <code>D:\OneDrive\Share Rh1-New\#สปสช\รวมประกาศ</code> (2562_fund_mp05.pdf · 2563 ฉ.1 · 2564 ฉ.1 · 2565 ฉ.1 · 2566 ฉ.๑ · 2567 ราชกิจจาฯ · 2568 หลัก+ฉ.2 อสม.+ฉ.3 ค่าพาหนะ · 2569 ราชกิจจาฯ) — ตัวเลขถอดจากไฟล์ต้นฉบับโดยตรง (บาง PDF เข้ารหัสฟอนต์กันคัดลอก ถอดด้วยการแทนที่ตัวอักษรแล้วตรวจทานด้วยผลรวมเลขคณิต) ป้ายชื่อบางรายการอาจสรุปย่อจากถ้อยคำทางการ
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  // ---- tab switching ----
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.tabpage').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+      window.scrollTo(0,0);
+    });
+  });
+
+  // ---- YoY data (REAL — decoded from official PDF announcements 2562-2569, arithmetically verified per year) ----
+  var YEARS = [2562,2563,2564,2565,2566,2567,2568,2569];
+
+  var RATE_FUNDS = [
+    { label:'OP — ผู้ป่วยนอกทั่วไป', series:{2562:1179.34,2563:1251.68,2564:1279.31,2565:1305.07,2566:1344.40,2567:1348.41,2568:1391.20,2569:1448.86},
+      desc:'ค่ารักษาผู้ป่วยนอกที่หน่วยบริการประจำ — 80% เหมาจ่ายปรับตามโครงสร้างอายุระดับจังหวัด + 20% เหมาจ่ายเท่ากันทุกกลุ่มอายุ' },
+    { label:'IP — ผู้ป่วยในทั่วไป', series:{2562:1294.94,2563:1371.07,2564:1440.03,2565:1460.59,2566:1477.01,2567:1528.54,2568:1790.73,2569:1850.02},
+      desc:'ค่ารักษาผู้ป่วยในทุกโรค จ่ายตามกลุ่มวินิจฉัยโรคร่วม (DRGs) เป็นบาทต่อ AdjRW ภายใต้วงเงินเพดานระดับเขต (Global budget)' },
+    { label:'บริการกรณีเฉพาะ (Central reimbursement)', series:{2562:357.50,2563:359.24,2564:373.67,2565:395.14,2566:399.49,2567:436.79,2568:503.92,2569:671.46},
+      desc:'โรค/หัตถการค่าใช้จ่ายสูงบริหารระดับประเทศ เช่น อุบัติเหตุฉุกเฉินข้ามจังหวัด ผ่าตัดหัวใจ/ต้อกระจก อวัยวะเทียม ยาราคาแพง ธาลัสซีเมีย วัณโรค' },
+    { label:'PP — สร้างเสริมสุขภาพป้องกันโรค (ช่วงที่ยังรวมในรายหัว)', series:{2562:431.43,2563:452.60,2564:455.39},
+      desc:'วัคซีน ตรวจคัดกรอง ฝากครรภ์ วางแผนครอบครัว — ช่วงปี 2562-2564 ยังคิดเป็นส่วนหนึ่งของอัตรารายหัวบัตรทอง',
+      note:'ตั้งแต่ปี 2565 แยกออกไปเป็นงบก้อนจ่ายทุกคนทุกสิทธิ (ดูกลุ่ม B) — นี่คือสาเหตุหลักที่อัตรารายหัวปี 2565 "ดูเหมือนลด"' },
+    { label:'ฟื้นฟูสมรรถภาพทางการแพทย์', series:{2562:16.13,2563:17.43,2564:18.40,2565:18.73,2566:17.23,2567:9.80,2568:9.64,2569:10.59},
+      desc:'กายภาพบำบัด ฟื้นฟูระยะกลาง (IMC) หลัง Stroke/สมองบาดเจ็บ/สะโพกหัก และอุปกรณ์เครื่องช่วยคนพิการ',
+      note:'ลดแรง −43% ปี 2567 (17.23→9.80) — ตรวจสอบกับผลรวมทางการแล้วเป็นตัวเลขจริงตามประกาศ ไม่ใช่ความคลาดเคลื่อน' },
+    { label:'การแพทย์แผนไทย', series:{2562:11.61,2563:14.80,2564:17.90,2565:19.00,2566:19.16,2567:20.01,2568:31.90,2569:63.42},
+      desc:'นวด/ประคบ/อบสมุนไพร ยาสมุนไพรบัญชียาหลัก และกัญชาทางการแพทย์' },
+    { label:'ค่าเสื่อม (งบลงทุน)', series:{2562:128.69,2563:128.69,2564:128.69,2565:128.69,2566:128.69,2567:128.69,2568:128.69,2569:128.69},
+      desc:'งบทดแทน/ซ่อมบำรุงครุภัณฑ์และสิ่งก่อสร้างของหน่วยบริการที่เสื่อมจากการให้บริการ',
+      note:'คงที่ 128.69 บาท/หัว ทุกปีตั้งแต่ 2562 — ไม่เคยปรับขึ้นเลย 8 ปีติด' },
+    { label:'ม.41 (ช่วยเหลือเบื้องต้น)', series:{2562:4.92,2563:2.49,2564:3.84},
+      desc:'เงินช่วยเหลือเบื้องต้นผู้ได้รับความเสียหายจากการรับ/ให้บริการสาธารณสุข โดยไม่ต้องพิสูจน์ถูกผิด',
+      note:'ย้ายไปเป็นงบก้อนแยกในกลุ่ม "งบอื่นนอกเหมาจ่ายรายหัว" ตั้งแต่ปี 2565' },
+    { label:'จ่ายตามคุณภาพผลงานบริการ (P4P)', series:{2562:2.00,2563:2.00,2564:2.00,2565:2.00},
+      desc:'จ่ายเพิ่มให้หน่วยบริการตามผลงาน/คุณภาพการให้บริการ (Pay for Performance)',
+      note:'หายไปตั้งแต่ประกาศปี 2566 เป็นต้นมา ไม่ปรากฏอีกเลย' }
+  ];
+  var RATE_TOTAL = {2562:3426.56,2563:3600.00,2564:3719.23,2565:3329.22,2566:3385.98,2567:3472.24,2568:3856.08,2569:4173.04};
+
+  var OTHER_FUNDS = [
+    { label:'เอชไอวี/เอดส์', series:{2562:3046.3150,2563:3596.8367,2564:3676.3507,2565:3768.1088,2566:3978.4785,2567:4017.0957,2568:4209.4455,2569:4529.3625},
+      desc:'ยาต้านไวรัส ชันสูตรทางห้องปฏิบัติการ และป้องกันการติดเชื้อ (VCT/ถุงยาง/PrEP/PEP) สำหรับผู้ติดเชื้อและกลุ่มเสี่ยง',
+      children:[
+        { label:'ดูแลรักษาด้วยยาต้านไวรัส (ARV+ชันสูตร)', series:{2562:2808.3150,2563:3321.8367,2564:3405.5113,2565:3521.6810,2566:3402.7750,2567:3413.3910,2568:3519.7210,2569:3651.7610} },
+        { label:'ป้องกันการติดเชื้อ (VCT/ถุงยาง/PrEP/PEP)', series:{2562:200.00,2563:237.00,2564:250.8394,2565:246.4278,2566:575.7035,2567:603.7047,2568:689.7245,2569:877.6015} },
+        { label:'สนับสนุนส่งเสริมการจัดบริการ', series:{2562:38.00,2563:38.00,2564:20.00}, note:'รวมเข้ากับงบป้องกันตั้งแต่ปี 2565 ไม่แยกแสดงอีก' }
+      ] },
+    { label:'ไตวายเรื้อรัง', series:{2562:8281.7960,2563:9405.4138,2564:9720.2800,2565:9731.3395,2566:9952.1756,2567:12807.2986,2568:13506.1662,2569:16074.9805},
+      desc:'ล้างไตทางช่องท้อง (CAPD/APD) ฟอกเลือด (HD) ปลูกถ่ายไต (KT) ยากระตุ้นเม็ดเลือดแดง และการดูแลแบบประคับประคอง' },
+    { label:'ควบคุมป้องกันรักษาโรคเรื้อรัง', series:{2562:1135.0250,2563:1037.5657,2564:1163.2110,2565:1154.7800,2566:1071.4748,2567:1197.6157,2568:1298.9243,2569:1700.6107},
+      desc:'เบาหวาน/ความดันโลหิตสูง จิตเวชเรื้อรังในชุมชน และหืด/ปอดอุดกั้นเรื้อรัง',
+      children:[
+        { label:'เบาหวาน/ความดันโลหิตสูง', series:{2562:1063.0250,2563:965.5657,2564:1091.2110,2565:1091.5590,2566:997.8488,2567:1123.9897,2568:1169.2284,2569:1355.3130} },
+        { label:'จิตเวชเรื้อรังในชุมชน', series:{2562:72.00,2563:72.00,2564:72.00,2565:63.2210,2566:73.6260,2567:73.6260,2568:78.6420,2569:132.1540} },
+        { label:'หืด/ปอดอุดกั้นเรื้อรัง', series:{2568:51.0539,2569:213.1437}, note:'เพิ่งมีเป็นงบแยกครั้งแรกปี 2568' }
+      ] },
+    { label:'พื้นที่กันดาร/เสี่ยงภัย/จชต.', series:{2562:1490.2880,2563:1490.2880,2564:1490.2880,2565:1490.2880,2566:1490.2880,2567:1490.2880,2568:1490.2880,2569:1490.2880},
+      desc:'จ่ายเพิ่มหน่วยบริการในพื้นที่ทุรกันดาร เสี่ยงภัย และจังหวัดชายแดนภาคใต้',
+      note:'คงที่ 1,490.288 ล้านบาท ทุกปีตั้งแต่ 2562 — ไม่เคยปรับขึ้นเลย 8 ปีติด' },
+    { label:'ปฐมภูมิ/หน่วยนวัตกรรม (30 บาทรักษาทุกที่)', series:{2562:268.6400,2563:268.6400,2564:421.6400,2565:319.2800,2566:188.8543,2567:2062.7879,2568:2180.2280,2569:3770.4795},
+      desc:'เสริมหน่วยปฐมภูมิ/แพทย์เวชศาสตร์ครอบครัว ร้านยา Telehealth ส่งยาถึงบ้าน Lab นอกหน่วย' },
+    { label:'บริการร่วมกับ อปท./ผู้มีภาวะพึ่งพิง (LTC)', series:{2562:916.8000,2563:1025.5560,2564:838.0260,2565:3760.0380,2566:4037.6460,2567:5841.8670,2568:5953.4210,2569:9925.6958},
+      desc:'งบร่วมกับ อบจ./กองทุนตำบล-เทศบาล และดูแลผู้สูงอายุ/ผู้ป่วยติดบ้านติดเตียงที่มีภาวะพึ่งพิงในชุมชน (Long Term Care)',
+      note:'หมวดนี้ปรับโครงสร้างการจัดประเภทหลายครั้งระหว่างปี — งบ อปท. แยกเป็นรายการใหม่ตั้งแต่ปี 2565 ทำให้ยอดรวมพุ่ง +349% ช่วงปี 2564→2565 (แก้ไขแล้วหลังตรวจสอบละเอียด เดิมเข้าใจผิดว่ากระโดดปี 2565→2566) ปี 2567 มีเงินกองทุนฟื้นฟูสมรรถภาพระดับจังหวัดปนอยู่ด้วย',
+      children:[
+        { label:'ผู้มีภาวะพึ่งพิงในชุมชน (LTC)', series:{2562:916.8000,2563:1025.5560,2564:838.0260,2565:990.1080,2566:1265.6460,2567:2760.5540,2568:2900.2460,2569:5514.3680} },
+        { label:'อปท. (อบจ./กองทุนตำบล-เทศบาล)', series:{2565:2769.9300,2566:2772.0000,2567:2550.6010,2568:3053.1750,2569:4411.3280}, note:'เริ่มแยกเป็นรายการงบใหม่ตั้งแต่ปี 2565' },
+        { label:'กองทุนฟื้นฟูสมรรถภาพระดับจังหวัด', series:{2567:530.7120}, note:'พบเฉพาะปี 2567 ปีอื่นอาจรวมอยู่ในรายการอื่น' }
+      ] },
+    { label:'ม.41 (เงินช่วยเหลือเบื้องต้น)', series:{2562:239.00,2563:120.18,2564:182.97,2565:283.0300,2566:437.3360,2567:642.8083,2568:522.9230,2569:562.2298},
+      desc:'เงินช่วยเหลือเบื้องต้นผู้รับบริการและผู้ให้บริการที่ได้รับความเสียหายจากบริการ (ยอดรวมทั้งประเทศ)',
+      note:'2562–2564: คำนวณจากอัตรารายหัว×ผู้มีสิทธิ (ยังไม่แยกงบก้อน) · ตั้งแต่ 2565: งบก้อนจริงตามประกาศ' },
+    { label:'สร้างเสริมสุขภาพป้องกันโรค (PP)', series:{2565:19265.4218,2566:21381.1071,2567:24044.0454,2568:25383.9605,2569:29014.1892},
+      desc:'วัคซีน ตรวจคัดกรองโรค วางแผนครอบครัว และสร้างเสริมสุขภาพป้องกันโรคให้ประชาชนทุกคนทุกสิทธิ (ไม่ใช่แค่บัตรทอง) — จ่ายเป็น 3 ระดับ: ระดับประเทศ + ระดับเขต/จังหวัด (คงที่ ≤4 บาท/คนไทยแทบทุกปี) + บริการพื้นฐาน (แยก Fee schedule/เหมาจ่าย) · ปี 2562-2564 มีอีก 2 หมวดย่อยคือ "ดำเนินการในชุมชน" (~45 บาท/คน) และ "จ่ายตามคุณภาพผลงาน" (~9 บาท/คน) ซึ่งถูกยุบรวมเข้าบริการพื้นฐานตั้งแต่ปี 2565',
+      note:'2562–2564: รวมอยู่ในอัตรารายหัว (เฉพาะสิทธิบัตรทอง) · ตั้งแต่ 2565: แยกเป็นงบก้อนจ่ายทุกคนทุกสิทธิ 66 ล้านคน จึงไม่เทียบสัดส่วนตรงกับปีก่อนหน้า' },
+    { label:'โควิด-19 (งบเฉพาะกิจช่วงระบาด)', series:{2565:825.0800},
+      desc:'ค่าตรวจ/รักษา/วัคซีนโควิด-19 ช่วงการระบาด',
+      note:'มีงบก้อนแยกเฉพาะปี 2565 · ปี 2564 (ระบาดหนักสุด) จ่ายเป็นค่าใช้จ่ายเพิ่มต่อเคสบนอัตรา AdjRW ปกติแทน (PPE/ห้องแยกโรค/ยา) ไม่ใช่งบก้อนแยก' },
+    { label:'อสม./อสส. เชิงรุก', series:{2568:1016.40},
+      desc:'ค่าตอบแทน อสม./อสส. คัดกรองสุขภาพ ปรับเปลี่ยนพฤติกรรม เยี่ยมบ้านและรณรงค์กิจกรรมสุขภาพชุมชนเชิงรุก',
+      note:'ประกาศเพิ่มเติมฉบับที่ 2 ปี 2568 (ไม่เกิน 1,016.40 ลบ.) — ปี 2569 ยังไม่ปรากฏเป็นรายการแยกในประกาศหลัก' }
+  ];
+
+  var ADJRW_FUNDS = [
+    { label:'ผู้ป่วยในในเขต (จ่ายเบื้องต้น)', series:{2562:8050,2563:8250,2564:8350,2565:8350,2566:8350,2567:8350,2568:8350,2569:8350},
+      desc:'อัตราจ่ายชดเชยผู้ป่วยในตามกลุ่มวินิจฉัยโรคร่วม (DRGs) สำหรับหน่วยบริการในเขตพื้นที่ตนเอง',
+      note:'ปรับขึ้นจาก 8,050→8,350 ช่วงปี 2562-2564 แล้วคงที่นิ่ง 6 ปีติดจนถึงปัจจุบัน' },
+    { label:'นอกเขต/สำรองเตียงทั่วไป/UCEP', series:{2562:9600,2563:9600,2564:9600,2565:9600,2566:9600,2567:9600,2568:9600,2569:9600},
+      desc:'อัตราจ่ายเมื่อรักษาข้ามเขตพื้นที่ หรือกรณีเจ็บป่วยฉุกเฉินวิกฤต (UCEP)',
+      note:'คงที่ 9,600 บาท/AdjRW ทุกปีตั้งแต่ 2562 — ไม่เคยปรับขึ้นเลย 8 ปีติด' },
+    { label:'เด็กแรกเกิด <1,500 กรัม', series:{2562:9000,2563:9000,2564:9000,2565:9000,2566:9000,2567:9000,2568:9000,2569:9000},
+      desc:'อัตราพิเศษสำหรับทารกแรกเกิดน้ำหนักน้อยกว่า 1,500 กรัม หรือป่วยตามเงื่อนไข สปสช. กำหนด',
+      note:'คงที่ 9,000 บาท/AdjRW ทุกปีตั้งแต่ 2562 — ไม่เคยปรับขึ้นเลย 8 ปีติด' },
+    { label:'PPHN ที่ใช้ iNO', series:{2566:12000,2567:12000,2568:12000,2569:12000},
+      desc:'อัตราพิเศษสำหรับทารกที่มีภาวะความดันเลือดในปอดสูง (PPHN) ที่ต้องใช้ไนตริกออกไซด์ชนิดสูดพ่น (iNO)',
+      note:'เพิ่งมีอัตราแยกครั้งแรกในประกาศปี 2566 ก่อนหน้านั้นรวมอยู่ในอัตรากรณีทั่วไป' },
+    { label:'สำรองเตียง (เพดานสูงสุด)', series:{2562:15000,2563:15000,2564:15000,2565:15000,2566:15000,2567:15000,2568:15000,2569:15000},
+      desc:'เพดานสูงสุดกรณีหน่วยบริการตกลงร่วมกันสำรองเตียงรับส่งต่อผู้ป่วย',
+      note:'คงที่ 15,000 บาท/AdjRW ทุกปีตั้งแต่ 2562 — ไม่เคยปรับขึ้นเลย 8 ปีติด' }
+  ];
+
+  var OVERVIEW = {
+    total9:     {2562:181584.0937,2563:190601.7092,2564:194508.7899,2565:198891.7894,2566:204140.0278,2567:217628.9596,2568:236386.5211,2569:265295.5821},
+    wage:       {2562:47314.9645, 2563:49832.5800, 2564:52143.9758, 2565:58341.5954, 2566:61842.0911, 2567:64890.7187, 2568:68089.6344, 2569:71446.3331},
+    net:        {2562:134269.1292,2563:140769.1292,2564:142364.8141,2565:140550.1940,2566:142297.9367,2567:152738.2409,2568:168296.8867,2569:193849.2490},
+    population: {2562:48.574,     2563:48.264,     2564:47.644,     2565:47.547,     2566:47.727,     2567:47.671,     2568:47.157,     2569:47.502}
+  };
+  var TOTAL_FUNDS = [
+    { label:'รวมงบ 9 รายการ (รวมค่าแรง)', series: OVERVIEW.total9,
+      desc:'ผลรวมทุกรายการงบประมาณตามประกาศ รวมค่าแรงบุคลากรหน่วยบริการสังกัดรัฐ' },
+    { label:'หักค่าแรงหน่วยบริการของรัฐ', series: OVERVIEW.wage,
+      desc:'เงินเดือน/ค่าตอบแทนบุคลากรหน่วยบริการสังกัดรัฐ หักออกเพราะรัฐจ่ายให้โดยตรงอยู่แล้ว ไม่ให้นับซ้ำ' },
+    { label:'กองทุนสุทธิที่ สปสช. บริหาร', series: OVERVIEW.net,
+      desc:'เงินที่ สปสช. บริหารจริงหลังหักค่าแรง เป็นวงเงินที่จ่ายให้หน่วยบริการตามผลงาน' },
+    { label:'ผู้มีสิทธิ (ล้านคน)', series: OVERVIEW.population, decimals:3,
+      desc:'จำนวนประชาชนที่ลงทะเบียนใช้สิทธิหลักประกันสุขภาพแห่งชาติ (บัตรทอง)' }
+  ];
+
+  var GROUPS = [
+    { key:'A', label:'A · อัตราเหมาจ่ายรายหัว (บาท/หัว)', rows: RATE_FUNDS, subtotal: RATE_TOTAL, subtotalLabel:'รวมอัตรารายหัว (ทางการ)' },
+    { key:'B', label:'B · งบอื่นนอกเหมาจ่ายรายหัว (ล้านบาท)', rows: OTHER_FUNDS, subtotalLabel:'รวมรายการข้างต้น (ไม่รวมเหมาจ่ายรายหัว)' },
+    { key:'C', label:'C · ภาพรวมกองทุนทั้งหมด', rows: TOTAL_FUNDS, noSubtotal:true },
+    { key:'D', label:'D · อัตราจ่ายตอบแทนผู้ป่วยใน (บาท/AdjRW)', rows: ADJRW_FUNDS, noSubtotal:true }
+  ];
+  var activeGroup = 'A';
+
+  function fmt(n, decimals){
+    if (n == null) return null;
+    decimals = decimals || 0;
+    return n.toLocaleString('en-US', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+  }
+  function pct(a,b){ return (a-b)/b*100; }
+
+  var totals = OVERVIEW.net;
+
+  // ---- stats ----
+  document.getElementById('statLatest').textContent = fmt(totals[2569]);
+  var d69 = pct(totals[2569], totals[2568]);
+  var elD = document.getElementById('statLatestDelta');
+  elD.textContent = (d69>=0?'▲ +':'▼ ') + d69.toFixed(1) + '% จากปี 2568';
+  var cagr = (Math.pow(totals[2569]/totals[2562], 1/7) - 1) * 100;
+  document.getElementById('statCagr').textContent = '+' + cagr.toFixed(1) + '%';
+  document.getElementById('statCount').textContent = RATE_FUNDS.length + OTHER_FUNDS.length + TOTAL_FUNDS.length + ADJRW_FUNDS.length;
+
+  // ---- chart ----
+  var svg = document.getElementById('yoyChart');
+  var W = 900, H = 190, padL = 6, padR = 6, padT = 14, padB = 24;
+  var vals = YEARS.map(function(y){ return totals[y]; });
+  var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+  var range = (maxV-minV) || 1;
+  function xPos(i){ return padL + (W-padL-padR) * (i/(YEARS.length-1)); }
+  function yPos(v){ return padT + (H-padT-padB) * (1 - (v-minV)/range); }
+  var ns = 'http://www.w3.org/2000/svg';
+
+  [0,0.5,1].forEach(function(t){
+    var gy = padT + (H-padT-padB)*t;
+    var line = document.createElementNS(ns,'line');
+    line.setAttribute('x1', padL); line.setAttribute('x2', W-padR);
+    line.setAttribute('y1', gy); line.setAttribute('y2', gy);
+    line.setAttribute('stroke', '#E2ECEA'); line.setAttribute('stroke-width','1');
+    svg.appendChild(line);
+  });
+
+  var pathD = YEARS.map(function(yr,i){ return (i===0?'M':'L') + xPos(i) + ',' + yPos(vals[i]); }).join(' ');
+  var area = document.createElementNS(ns,'path');
+  area.setAttribute('d', pathD + ' L' + xPos(YEARS.length-1) + ',' + (H-padB) + ' L' + xPos(0) + ',' + (H-padB) + ' Z');
+  area.setAttribute('fill','#0F766E'); area.setAttribute('opacity','0.08');
+  svg.appendChild(area);
+
+  var path = document.createElementNS(ns,'path');
+  path.setAttribute('d', pathD);
+  path.setAttribute('fill','none'); path.setAttribute('stroke','#0F766E'); path.setAttribute('stroke-width','2.5');
+  path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round');
+  svg.appendChild(path);
+
+  var tooltip = document.getElementById('yoyTooltip');
+  var chartWrap = svg.parentElement;
+
+  YEARS.forEach(function(yr,i){
+    var cx = xPos(i), cy = yPos(vals[i]);
+    var circle = document.createElementNS(ns,'circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
+    circle.setAttribute('r', yr===2569 ? 5.5 : 4);
+    circle.setAttribute('fill', yr===2569 ? '#B45309' : '#FBFDFC');
+    circle.setAttribute('stroke', yr===2569 ? '#B45309' : '#0F766E');
+    circle.setAttribute('stroke-width','2');
+    circle.style.cursor = 'pointer';
+    circle.addEventListener('mouseenter', function(){
+      var rect = svg.getBoundingClientRect();
+      var wrapRect = chartWrap.getBoundingClientRect();
+      tooltip.style.left = (rect.left - wrapRect.left + (cx/W)*rect.width) + 'px';
+      tooltip.style.top = (rect.top - wrapRect.top + (cy/H)*rect.height) + 'px';
+      tooltip.innerHTML = 'พ.ศ. ' + yr + ' — <b>' + fmt(vals[i]) + '</b> ลบ.' + (yr===2569 ? ' (ปีปัจจุบัน)' : '');
+      tooltip.style.opacity = 1;
+    });
+    circle.addEventListener('mouseleave', function(){ tooltip.style.opacity = 0; });
+    svg.appendChild(circle);
+
+    var label = document.createElementNS(ns,'text');
+    label.setAttribute('x', cx); label.setAttribute('y', H-7);
+    label.setAttribute('text-anchor','middle'); label.setAttribute('font-size','11'); label.setAttribute('fill','#5B7176');
+    label.textContent = "'" + String(yr).slice(2);
+    svg.appendChild(label);
+  });
+
+  // ---- group nav ----
+  var groupNav = document.getElementById('groupNav');
+  GROUPS.forEach(function(g){
+    var btn = document.createElement('button');
+    btn.textContent = g.label + ' (' + g.rows.length + ')';
+    btn.className = g.key === activeGroup ? 'active' : '';
+    btn.addEventListener('click', function(){
+      activeGroup = g.key;
+      groupNav.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderTable();
+    });
+    groupNav.appendChild(btn);
+  });
+
+  // ---- table ----
+  function buildCell(f, y, yi){
+    var td = document.createElement('td');
+    var val = f.series[y];
+    var prevY = yi>0 ? YEARS[yi-1] : null;
+    var prevVal = prevY!=null ? f.series[prevY] : null;
+    if (y === 2569) td.className = 'cur-col';
+
+    if (val == null){
+      td.innerHTML = '<span class="dash">—</span>';
+      return td;
+    }
+    var html = '<span class="val">' + fmt(val, f.decimals) + '</span>';
+    if (prevVal != null){
+      var d = pct(val, prevVal);
+      var cls = d > 0.05 ? 'up' : (d < -0.05 ? 'down' : '');
+      var arrow = d > 0.05 ? '▲' : (d < -0.05 ? '▼' : '·');
+      html += '<span class="delta ' + cls + '">' + arrow + ' ' + (d>=0?'+':'') + d.toFixed(1) + '%</span>';
+    }
+    td.innerHTML = html;
+    return td;
+  }
+
+  function renderTable(){
+    var table = document.getElementById('yoyTable');
+    table.innerHTML = '';
+    var thead = document.createElement('thead');
+    var htr = document.createElement('tr');
+    var th0 = document.createElement('th'); th0.textContent = 'งบย่อย'; htr.appendChild(th0);
+    YEARS.forEach(function(y){
+      var th = document.createElement('th');
+      if (y === 2569) th.className = 'cur';
+      th.textContent = 'พ.ศ. ' + y;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    var tbody = document.createElement('tbody');
+    var group = GROUPS.filter(function(g){ return g.key === activeGroup; })[0];
+    var rows = group.rows;
+    function renderRow(f, isChild){
+      var tr = document.createElement('tr');
+      if (isChild) tr.className = 'child-row';
+      var labelTd = document.createElement('td'); labelTd.className = 'label-cell';
+      labelTd.innerHTML = '<span class="fundname">' + f.label + '</span>'
+        + (f.desc ? '<span class="funddesc">' + f.desc + '</span>' : '')
+        + (f.note ? '<span class="fundnote">⚠ ' + f.note + '</span>' : '');
+      tr.appendChild(labelTd);
+      YEARS.forEach(function(y,yi){ tr.appendChild(buildCell(f,y,yi)); });
+      tbody.appendChild(tr);
+    }
+    rows.forEach(function(f){
+      renderRow(f, false);
+      if (f.children){ f.children.forEach(function(c){ renderRow(c, true); }); }
+    });
+
+    if (!group.noSubtotal){
+      var subTr = document.createElement('tr'); subTr.className = 'subtotal';
+      var subLabel = document.createElement('td'); subLabel.className = 'label-cell';
+      subLabel.textContent = group.subtotalLabel || 'รวมกลุ่มนี้';
+      subTr.appendChild(subLabel);
+      YEARS.forEach(function(y,yi){
+        var s, any;
+        if (group.subtotal){
+          s = group.subtotal[y]; any = s != null;
+        } else {
+          s = 0; any = false;
+          rows.forEach(function(f){ if (f.series[y] != null){ s += f.series[y]; any = true; } });
+        }
+        var td = document.createElement('td');
+        if (y === 2569) td.className = 'cur-col';
+        if (!any){ td.innerHTML = '<span class="dash">—</span>'; subTr.appendChild(td); return; }
+        var html = '<span class="val">' + fmt(s) + '</span>';
+        var prevY = yi>0 ? YEARS[yi-1] : null;
+        if (prevY != null){
+          var ps, pany;
+          if (group.subtotal){
+            ps = group.subtotal[prevY]; pany = ps != null;
+          } else {
+            ps = 0; pany = false;
+            rows.forEach(function(f){ if (f.series[prevY] != null){ ps += f.series[prevY]; pany = true; } });
+          }
+          if (pany){
+            var d = pct(s, ps);
+            var cls = d > 0.05 ? 'up' : (d < -0.05 ? 'down' : '');
+            var arrow = d > 0.05 ? '▲' : (d < -0.05 ? '▼' : '·');
+            html += '<span class="delta ' + cls + '">' + arrow + ' ' + (d>=0?'+':'') + d.toFixed(1) + '%</span>';
+          }
+        }
+        td.innerHTML = html;
+        subTr.appendChild(td);
+      });
+      tbody.appendChild(subTr);
+    }
+    table.appendChild(tbody);
+  }
+  renderTable();
+})();
+</script>
 
 </body>
 </html>
